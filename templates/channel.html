@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="channel-header">
+    <img src="/static/uploads/avatars/{{ channel.avatar }}" class="channel-avatar" onerror="this.src='/static/uploads/avatars/default.jpg'">
+    <div class="channel-info">
+        <div class="channel-name">{{ channel.channel_name or channel.username }}</div>
+        <div class="channel-description">{{ channel.channel_description or 'Описание канала отсутствует' }}</div>
+        <div class="channel-stats">
+            <span id="subscribers-count-display">{{ subscribers_count }}</span> подписчиков • 
+            {{ videos|length }} видео
+        </div>
+        {% if session.get('user_id') and session.user_id != channel.id %}
+            <button id="subscribe-btn-channel" class="subscribe-btn {% if is_subscribed %}subscribed{% endif %}" onclick="subscribe({{ channel.id }})">
+                {% if is_subscribed %}Отписаться{% else %}Подписаться{% endif %}
+            </button>
+        {% elif session.get('user_id') and session.user_id == channel.id %}
+            <a href="/edit_channel" class="subscribe-btn" style="display: inline-block; text-decoration: none; background: #f0f0f0; color: black;">Редактировать канал</a>
+            <a href="/my_videos" class="subscribe-btn" style="display: inline-block; text-decoration: none; background: #f0f0f0; color: black; margin-left: 10px;">Мои видео</a>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="section-title">Видео</h2>
+<div class="video-grid">
+    {% for video in videos %}
+    <a href="/video/{{ video.id }}" class="video-card">
+        <video class="video-thumbnail">
+            <source src="/static/uploads/videos/{{ video.video_file }}" type="video/mp4">
+            Ваш браузер не поддерживает видео
+        </video>
+        <div class="video-info">
+            <div class="video-title">{{ video.title }}</div>
+            <div class="video-stats">{{ video.views }} просмотров • {{ video.likes_count }} лайков • {{ video.comments_count }} комментариев</div>
+        </div>
+    </a>
+    {% else %}
+    <p style="color: #606060; text-align: center; padding: 40px;">Нет видео</p>
+    {% endfor %}
+</div>
+
+<script>
+    function subscribe(channelId) {
+        fetch('/subscribe/' + channelId, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                const btn = document.getElementById('subscribe-btn-channel');
+                const countSpan = document.getElementById('subscribers-count-display');
+                if (btn) {
+                    if (data.subscribed) {
+                        btn.innerText = 'Отписаться';
+                        btn.classList.add('subscribed');
+                    } else {
+                        btn.innerText = 'Подписаться';
+                        btn.classList.remove('subscribed');
+                    }
+                }
+                if (countSpan) {
+                    countSpan.innerText = data.count;
+                }
+                const subscribersCountElement = document.getElementById('subscribers-count');
+                if (subscribersCountElement) {
+                    subscribersCountElement.innerText = data.count;
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+</script>
+{% endblock %}

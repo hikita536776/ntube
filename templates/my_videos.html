@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="form-title" style="font-size: 24px; text-align: left; margin-bottom: 24px;">Мои видео</h1>
+
+{% if videos %}
+<div class="video-grid">
+    {% for video in videos %}
+    <div class="video-card" style="position: relative;">
+        <a href="/video/{{ video.id }}" style="text-decoration: none; color: black;">
+            <video class="video-thumbnail">
+                <source src="/static/uploads/videos/{{ video.video_file }}" type="video/mp4">
+                Ваш браузер не поддерживает видео
+            </video>
+            <div class="video-info">
+                <div class="video-title">{{ video.title }}</div>
+                <div class="video-stats">{{ video.views }} просмотров • {{ video.likes_count }} лайков • {{ video.comments_count }} комментариев</div>
+                <div class="video-stats" style="font-size: 12px; color: #888;">{{ video.created_at[:16] }}</div>
+            </div>
+        </a>
+        <div style="display: flex; gap: 10px; margin-top: 8px;">
+            <a href="/edit_video/{{ video.id }}" class="btn" style="background: #f0f0f0; color: black; text-align: center; padding: 8px; text-decoration: none; font-size: 14px; flex: 1; border-radius: 8px;">Редактировать</a>
+            <form method="POST" action="/delete_video/{{ video.id }}" onsubmit="return confirm('Вы уверены, что хотите удалить это видео? Это действие нельзя отменить.');" style="flex: 1;">
+                <button type="submit" class="btn" style="background: #ff4444; color: white; padding: 8px; font-size: 14px; width: 100%; border-radius: 8px; cursor: pointer; border: none;">Удалить</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align: center; padding: 80px 20px;">
+    <div style="font-size: 64px; margin-bottom: 20px;">📹</div>
+    <h2 style="font-size: 24px; margin-bottom: 10px; color: black;">У вас нет загруженных видео</h2>
+    <p style="color: #606060; margin-bottom: 30px;">Станьте первым, кто загрузит видео на свой канал!</p>
+    <a href="/upload" class="btn" style="display: inline-block; text-decoration: none; background: black; color: white; padding: 12px 30px; border-radius: 40px; font-weight: 500;">Загрузить видео</a>
+</div>
+{% endif %}
+{% endblock %}

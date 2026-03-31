@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <h1 class="form-title">Вход</h1>
+    <form method="POST" action="/login">
+        <div class="form-group">
+            <label>Имя пользователя</label>
+            <input type="text" name="username" required placeholder="Введите имя пользователя">
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" required placeholder="Введите пароль">
+        </div>
+        <button type="submit" class="btn">Войти</button>
+    </form>
+    <p style="text-align: center; margin-top: 20px; color: #606060;">
+        Нет аккаунта? <a href="/register" style="color: black;">Зарегистрироваться</a>
+    </p>
+</div>
+{% endblock %}

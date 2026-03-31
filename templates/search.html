@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="form-title" style="font-size: 24px; text-align: left; margin-bottom: 24px;">
+    Результаты поиска: "{{ query }}"
+</h1>
+
+{% if videos %}
+<div class="video-grid">
+    {% for video in videos %}
+    <a href="/video/{{ video.id }}" class="video-card">
+        <video class="video-thumbnail">
+            <source src="/static/uploads/videos/{{ video.video_file }}" type="video/mp4">
+            Ваш браузер не поддерживает видео
+        </video>
+        <div class="video-info">
+            <div class="video-title">{{ video.title }}</div>
+            <div class="video-channel">{{ video.channel_name or video.username }}</div>
+            <div class="video-stats">{{ video.views }} просмотров • {{ video.likes_count }} лайков</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align: center; padding: 80px 20px;">
+    <div style="font-size: 80px; margin-bottom: 24px;">🔍</div>
+    <h2 style="font-size: 28px; font-weight: 500; margin-bottom: 12px; color: black;">Ничего не найдено</h2>
+    <p style="color: #606060; font-size: 16px; margin-bottom: 32px;">Попробуйте изменить поисковый запрос или проверьте правильность написания</p>
+    <form action="/search" method="get" style="max-width: 500px; margin: 0 auto;">
+        <div style="display: flex;">
+            <input type="text" name="q" class="search-input" placeholder="Поиск..." value="{{ query }}" style="flex: 1; padding: 12px 20px; border: 1px solid #ccc; border-right: none; border-radius: 40px 0 0 40px; font-size: 16px;">
+            <button type="submit" class="search-btn" style="padding: 12px 28px; background: #f0f0f0; border: 1px solid #ccc; border-left: none; border-radius: 0 40px 40px 0; cursor: pointer; font-size: 16px;">Найти</button>
+        </div>
+    </form>
+    <div style="margin-top: 48px;">
+        <a href="/" style="color: black; text-decoration: none; padding: 10px 24px; background: #f0f0f0; border-radius: 40px;">На главную</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

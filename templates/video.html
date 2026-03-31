@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="video-player">
+    <video controls style="width: 100%; border-radius: 12px;">
+        <source src="/static/uploads/videos/{{ video.video_file }}" type="video/mp4">
+        Ваш браузер не поддерживает видео.
+    </video>
+    
+    <h1 class="video-title-page">{{ video.title }}</h1>
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <a href="/channel/{{ video.channel_id }}" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: black;">
+                <img src="/static/uploads/avatars/{{ video.avatar }}" style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;" onerror="this.src='/static/uploads/avatars/default.jpg'">
+                <div>
+                    <div style="font-weight: 600;">{{ video.channel_name or video.username }}</div>
+                    <div style="font-size: 12px; color: #606060;"><span id="subscribers-count">{{ subscribers_count }}</span> подписчиков</div>
+                </div>
+            </a>
+            {% if session.get('user_id') and session.user_id != video.channel_id %}
+                <button id="subscribe-btn" class="subscribe-btn {% if is_subscribed %}subscribed{% endif %}" onclick="subscribe({{ video.channel_id }})">
+                    {% if is_subscribed %}Отписаться{% else %}Подписаться{% endif %}
+                </button>
+            {% endif %}
+        </div>
+        
+        <div class="video-actions">
+            <button class="like-btn {% if user_liked %}active{% endif %}" onclick="likeVideo({{ video.id }})">
+                👍 <span id="likes-count">{{ likes_count }}</span>
+            </button>
+            <button class="dislike-btn" onclick="dislikeVideo({{ video.id }})">
+                👎 <span id="dislikes-count">{{ dislikes_count }}</span>
+            </button>
+        </div>
+    </div>
+    
+    <div style="background: #f5f5f5; padding: 16px; border-radius: 12px; margin: 20px 0;">
+        <div style="font-weight: 600; margin-bottom: 8px;">{{ video.views }} просмотров</div>
+        <div style="white-space: pre-line;">{{ video.description or 'Описание отсутствует' }}</div>
+    </div>
+    
+    <div class="comments-section">
+        <h3 class="comments-title"><span id="comments-count">{{ comments|length }}</span> комментариев</h3>
+        
+        {% if session.get('user_id') %}
+        <div style="display: flex; gap: 16px; margin-bottom: 32px;">
+            <img src="/static/uploads/avatars/default.jpg" style="width: 40px; height: 40px; border-radius: 50%;">
+            <input type="text" id="comment-text" class="comment-input" placeholder="Напишите комментарий..." style="flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 24px;">
+            <button onclick="addComment({{ video.id }})" class="btn" style="width: auto; padding: 8px 24px; background: black; color: white; border: none; border-radius: 24px; cursor: pointer;">Отправить</button>
+        </div>
+        {% endif %}
+        
+        <div id="comments-list">
+            {% for comment in comments %}
+            <div class="comment" id="comment-{{ comment.id }}">
+                <img src="/static/uploads/avatars/{{ comment.avatar }}" class="comment-avatar" onerror="this.src='/static/uploads/avatars/default.jpg'" style="width: 40px; height: 40px; border-radius: 50%;">
+                <div class="comment-content">
+                    <div class="comment-author" style="font-weight: 600; margin-bottom: 5px;">{{ comment.username }}</div>
+                    <div class="comment-text" style="margin-bottom: 5px;">{{ comment.text }}</div>
+                    <div class="comment-date" style="font-size: 12px; color: #606060;">{{ comment.created_at[:16] }}</div>
+                </div>
+            </div>
+            {% else %}
+            <p id="no-comments" style="color: #606060; text-align: center; padding: 20px;">Нет комментариев. Будьте первым!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div style="margin-top: 60px;">
+    <h2 class="section-title">Рекомендованные</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+        {% for rec in recommended %}
+        <a href="/video/{{ rec.id }}" class="video-card" style="text-decoration: none; color: black;">
+            <video class="video-thumbnail" style="width: 100%; border-radius: 12px;">
+                <source src="/static/uploads/videos/{{ rec.video_file }}" type="video/mp4">
+            </video>
+            <div class="video-info">
+                <div class="video-title" style="font-weight: 600; margin: 8px 0 4px;">{{ rec.title }}</div>
+                <div class="video-channel" style="font-size: 14px; color: #606060;">{{ rec.channel_name or rec.username }}</div>
+                <div class="video-stats" style="font-size: 13px; color: #606060;">{{ rec.views }} просмотров • {{ rec.likes_count }} лайков</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function likeVideo(videoId) {
+        fetch('/like/' + videoId, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('likes-count').innerText = data.likes;
+                document.getElementById('dislikes-count').innerText = data.dislikes;
+                const likeBtn = document.querySelector('.like-btn');
+                const dislikeBtn = document.querySelector('.dislike-btn');
+                if (data.likes > parseInt(document.getElementById('likes-count').innerText)) {
+                    likeBtn.classList.add('active');
+                } else {
+                    likeBtn.classList.remove('active');
+                }
+                dislikeBtn.classList.remove('active');
+            })
+            .catch(error => console.error('Error:', error));
+    }
+    
+    function dislikeVideo(videoId) {
+        fetch('/dislike/' + videoId, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('likes-count').innerText = data.likes;
+                document.getElementById('dislikes-count').innerText = data.dislikes;
+                const likeBtn = document.querySelector('.like-btn');
+                const dislikeBtn = document.querySelector('.dislike-btn');
+                if (data.dislikes > parseInt(document.getElementById('dislikes-count').innerText)) {
+                    dislikeBtn.classList.add('active');
+                } else {
+                    dislikeBtn.classList.remove('active');
+                }
+                likeBtn.classList.remove('active');
+            })
+            .catch(error => console.error('Error:', error));
+    }
+    
+    function subscribe(channelId) {
+        fetch('/subscribe/' + channelId, { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                const btn = document.getElementById('subscribe-btn');
+                const countSpan = document.getElementById('subscribers-count');
+                if (btn) {
+                    if (data.subscribed) {
+                        btn.innerText = 'Отписаться';
+                        btn.classList.add('subscribed');
+                    } else {
+                        btn.innerText = 'Подписаться';
+                        btn.classList.remove('subscribed');
+                    }
+                }
+                if (countSpan) {
+                    countSpan.innerText = data.count;
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+    
+    function addComment(videoId) {
+        const text = document.getElementById('comment-text').value;
+        if (!text.trim()) {
+            alert('Введите комментарий');
+            return;
+        }
+        
+        fetch('/comment/' + videoId, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'text=' + encodeURIComponent(text)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Очищаем поле ввода
+                document.getElementById('comment-text').value = '';
+                
+                // Удаляем сообщение "Нет комментариев"
+                const noComments = document.getElementById('no-comments');
+                if (noComments) noComments.remove();
+                
+                // Обновляем счетчик комментариев
+                const commentsCountSpan = document.getElementById('comments-count');
+                const currentCount = parseInt(commentsCountSpan.innerText);
+                commentsCountSpan.innerText = currentCount + 1;
+                
+                // Добавляем новый комментарий
+                const commentsList = document.getElementById('comments-list');
+                const newComment = document.createElement('div');
+                newComment.className = 'comment';
+                newComment.id = 'comment-' + data.comment.id;
+                newComment.style.display = 'flex';
+                newComment.style.gap = '16px';
+                newComment.style.padding = '16px 0';
+                newComment.style.borderBottom = '1px solid #e5e5e5';
+                newComment.innerHTML = `
+                    <img src="/static/uploads/avatars/${data.comment.avatar}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;" onerror="this.src='/static/uploads/avatars/default.jpg'">
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; margin-bottom: 5px;">${escapeHtml(data.comment.username)}</div>
+                        <div style="margin-bottom: 5px;">${escapeHtml(data.comment.text)}</div>
+                        <div style="font-size: 12px; color: #606060;">${data.comment.created_at}</div>
+                    </div>
+                `;
+                commentsList.insertBefore(newComment, commentsList.firstChild);
+            } else {
+                alert(data.error || 'Ошибка при отправке комментария');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Ошибка при отправке комментария');
+        });
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+{% endblock %}

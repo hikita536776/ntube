@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if recommended %}
+<h2 class="section-title">Рекомендуемые</h2>
+<div class="video-grid">
+    {% for video in recommended %}
+    <a href="/video/{{ video.id }}" class="video-card">
+        <video class="video-thumbnail">
+            <source src="/static/uploads/videos/{{ video.video_file }}" type="video/mp4">
+        </video>
+        <div class="video-info">
+            <div class="video-title">{{ video.title }}</div>
+            <div class="video-channel">{{ video.channel_name or video.username }}</div>
+            <div class="video-stats">{{ video.views }} просмотров • {{ video.likes_count }} лайков</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<h2 class="section-title">Все видео</h2>
+<div class="video-grid">
+    {% for video in videos %}
+    <a href="/video/{{ video.id }}" class="video-card">
+        <video class="video-thumbnail">
+            <source src="/static/uploads/videos/{{ video.video_file }}" type="video/mp4">
+        </video>
+        <div class="video-info">
+            <div class="video-title">{{ video.title }}</div>
+            <div class="video-channel">{{ video.channel_name or video.username }}</div>
+            <div class="video-stats">{{ video.views }} просмотров • {{ video.likes_count }} лайков • {{ video.comments_count }} комментариев</div>
+        </div>
+    </a>
+    {% else %}
+    <p style="color: #606060; text-align: center; padding: 40px;">Нет видео. Будьте первым, кто загрузит видео!</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container" style="max-width: 600px; margin: 0 auto;">
+    <h1 class="form-title" style="font-size: 28px; font-weight: 600; margin-bottom: 32px; text-align: center;">Редактировать видео</h1>
+    
+    <form method="POST" action="/edit_video/{{ video.id }}">
+        <div class="form-group">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: black;">Название видео</label>
+            <input type="text" name="title" value="{{ video.title }}" required style="width: 100%; padding: 12px; border: 1px solid #cccccc; border-radius: 8px; font-size: 16px; background: white; color: black;">
+        </div>
+        
+        <div class="form-group">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: black;">Описание</label>
+            <textarea name="description" style="width: 100%; padding: 12px; border: 1px solid #cccccc; border-radius: 8px; min-height: 150px; font-size: 14px; font-family: inherit; background: white; color: black;">{{ video.description or '' }}</textarea>
+        </div>
+        
+        <div style="margin-bottom: 24px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: black;">Видео файл</label>
+            <div style="background: #f5f5f5; padding: 16px; border-radius: 12px; border: 1px solid #e5e5e5;">
+                <video controls style="width: 100%; max-height: 200px; border-radius: 8px; background: black;">
+                    <source src="/static/uploads/videos/{{ video.video_file }}" type="video/mp4">
+                    Ваш браузер не поддерживает видео
+                </video>
+                <p style="color: #606060; font-size: 12px; margin-top: 12px; word-break: break-all;">📹 Файл: {{ video.video_file }}</p>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%; padding: 12px; background: black; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: 500;">Сохранить изменения</button>
+    </form>
+    
+    <div style="margin-top: 24px; text-align: center; display: flex; gap: 16px; justify-content: center;">
+        <a href="/my_videos" style="color: #606060; text-decoration: none; padding: 8px 20px; border-radius: 8px; background: #f0f0f0;">← Назад</a>
+        <a href="/video/{{ video.id }}" style="color: #606060; text-decoration: none; padding: 8px 20px; border-radius: 8px; background: #f0f0f0;">Просмотр</a>
+    </div>
+</div>
+{% endblock %}
